@@ -40,4 +40,7 @@ export const BENEFICIARIES = {
   ws9: u('beneficiaries/WS9-AlicjaWilk.png'),
   ws10: u('beneficiaries/WS10-BasiaMroz.JPG'),
   ws11: u('beneficiaries/WS11-KamilDudek.JPG'),
+  ws12_1: u('beneficiaries/WS12-1-MajaJatczak.jpeg'),
+  ws12_2: u('beneficiaries/WS12-2-MajaJatczak.jpeg'),
+  ws12_3: u('beneficiaries/WS12-3-MajaJatczak.jpeg'),
 };

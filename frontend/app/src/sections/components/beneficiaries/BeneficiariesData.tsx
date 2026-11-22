@@ -1,5 +1,5 @@
 import { BENEFICIARIES } from "../../../app/mediaUrls.ts";
-const { ws1, ws2, ws3, ws4, ws5, ws6, ws7, ws8_1, ws8_2, ws8_3, ws9, ws10, ws11 } =
+const { ws1, ws2, ws3, ws4, ws5, ws6, ws7, ws8_1, ws8_2, ws8_3, ws9, ws10, ws11, ws12_1, ws12_2, ws12_3 } =
   BENEFICIARIES;
 
 export const beneficiaries = [
@@ -425,5 +425,39 @@ Kamilku, zostawiłeś po sobie więcej, niż mogłeś wiedzieć.
 Do zobaczenia tam, gdzie góry dotykają nieba. 🤍
 </p>
 `,
+  },
+	 {
+    id: "maja_jatczak",
+    name: "Maja Jatczak",
+    disorder: "Oczekuje na transplantację serca",
+    sectionsImageUrl: [ws12_2, ws12_1, ws12_3],
+    moreInfoLink: "/zbiorka/maja_jatczak",
+    transferTitle: "WS12 - Maja Jatczak",
+    description: `
+		<p>We wrześniu 2019 roku Maja trafiła do Szpitala Pediatrycznego WUM. Diagnoza: piorunujące zapalenie mięśnia sercowego. Jej życie uratowało ECMO, czyli urządzenie, które przejmuje pracę serca i płuc. Szpital dopiero je otrzymał, a Maja była pierwszą pacjentką, którą do niego podłączono. Po dwóch miesiącach walki, w listopadzie, wróciła do domu.
+		</p>
+
+		<p>
+Przez kolejne lata Maja była pod stałą kontrolą lekarzy. W 2024 roku jej stan się pogorszył. 19 czerwca prof. Grabowski z zespołem wszczepił jej stymulator serca. W lutym 2026 roku konsylium kardiologiczne zakwalifikowało Maję do wymiany stymulatora i elektrody, bo lewa komora serca kurczyła się coraz słabiej.
+</p>
+<p>
+9 września Maja przyjechała do szpitala na jednodniową kontrolę. Do domu już nie wróciła. Badanie echo pokazało, że jej serce pracuje bardzo słabo. Tydzień później, 16 września, doszło do zatrzymania krążenia. Reanimacja trwała bardzo długo. Gdy udało się przywrócić pracę serca, Maję od razu przewieziono na blok operacyjny i ponownie podłączono do ECMO.
+</p>
+<p>
+25 września Maja trafiła na pilną listę oczekujących na przeszczep serca. 1 października wszczepiono jej sztuczną komorę serca POLVAD, która ma utrzymać ją przy życiu do czasu przeszczepu. 4 listopada przeszła tracheotomię. Od miesiąca utrzymuje się u niej gorączka, dlatego w najbliższych dniach lekarze wymienią układ POLVAD.
+</p>
+<p>
+Maja jest niezwykle dzielna, ale przed nią jeszcze długa droga. Już teraz potrzebuje sprzętu ortopedycznego, który w czasie pobytu w szpitalu nie jest refundowany. Zebrane środki wesprą dalsze leczenie: leki, sprzęt ortopedyczny i środki pielęgnacyjne, a także na rehabilitację, która pomoże jej wrócić do zdrowia.
+</p>
+<p><b>
+Każda wpłata to wsparcie dla Mai. Dziękujemy, że jesteś z nami.
+</b></p>
+<p><b>
+Kinga i Mateusz 
+</b></p>
+<p><b>
+Rodzice
+</b>
+</p>`,
   },
 ];
