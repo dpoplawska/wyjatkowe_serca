@@ -29,10 +29,6 @@ export default function Menu() {
 		return () => window.removeEventListener("resize", handleResize);
 	}, []);
 
-	useEffect(() => {
-		window.scrollTo(0, 0);
-	}, [location.pathname]);
-
 	useClickAway(ref, () => setOpen(false));
 
 	let routes: Route[] = [];
