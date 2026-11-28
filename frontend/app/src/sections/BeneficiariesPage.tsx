@@ -28,8 +28,10 @@ export default function BeneficiariesPage() {
 
 	const active = beneficiaries.filter((b) => !b.angel);
 	const angels = beneficiaries.filter((b) => b.angel);
+	const filtersActive = !!searchName || !!filterDisorder || onlyAfterHeartTransplant;
+	const beneficiariesToFilter = filtersActive ? beneficiaries : active;
 
-	const filteredBeneficiaries = active
+	const filteredBeneficiaries = beneficiariesToFilter
 		.filter((b) => !onlyAfterHeartTransplant || b.afterHeartTransplant)
 		.filter(
 			(b) =>
@@ -41,7 +43,6 @@ export default function BeneficiariesPage() {
 				b.disorder?.toLowerCase().includes(filterDisorder.toLowerCase())
 		);
 
-	const filtersActive = !!searchName || !!filterDisorder || onlyAfterHeartTransplant;
 	const clearFilters = () => {
 		setSearchName("");
 		setFilterDisorder("");
@@ -158,7 +159,8 @@ export default function BeneficiariesPage() {
 							style={{ gap: 12, color: "#616161", fontSize: 14, marginTop: 4 }}
 						>
 							<span>
-								Pokazujemy {filteredBeneficiaries.length} z {active.length} podopiecznych
+								Pokazujemy {filteredBeneficiaries.length} z{" "}
+								{filtersActive ? beneficiaries.length : active.length} podopiecznych
 							</span>
 							{filtersActive && (
 <button
@@ -216,7 +218,7 @@ export default function BeneficiariesPage() {
 					</div>
 				</div>
 
-				{angels.length > 0 && (
+				{!filtersActive && angels.length > 0 && (
 					<div className="album py-3">
 						<div className="container">
 							<div
