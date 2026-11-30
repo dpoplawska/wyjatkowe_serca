@@ -10,6 +10,7 @@ from app.routes import router
 from app.documents import router as documents_router
 from app.account import router as account_router
 from app.payments_admin import router as payments_admin_router
+from app.beneficiaries import router as beneficiaries_router
 
 # Ensure ENV is set
 env = os.getenv('ENV')
@@ -50,5 +51,6 @@ app.include_router(router)
 app.include_router(documents_router)
 app.include_router(account_router)
 app.include_router(payments_admin_router)
+app.include_router(beneficiaries_router)
 
 # To run the app, use: uvicorn app.main:app --reload

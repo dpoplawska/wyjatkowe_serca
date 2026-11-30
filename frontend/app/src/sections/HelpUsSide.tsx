@@ -8,7 +8,7 @@ import {
 	PDF_PRIVACY as privacyPolicy,
 	PDF_REGULATIONS as serviceRegulations,
 } from "../app/mediaUrls.ts";
-import { beneficiaries } from "./components/beneficiaries/BeneficiariesData.tsx";
+import { useBeneficiaries } from "../app/useBeneficiaries.ts";
 
 import { API } from "../app/config.ts";
 
@@ -114,6 +114,9 @@ export default function HelpUsSide({
 
 	const handlePayment = async (event) => {
 		event.preventDefault();
+		if (waitingForBeneficiary) {
+			return;
+		}
 		const amountValid = /^[0-9]+$/.test(value) && parseInt(value, 10) > 0;
 		if (
 			email.length > 0 &&
@@ -227,10 +230,20 @@ export default function HelpUsSide({
 
 	const [transferTitle, setTransferTitle] = useState("Darowizna");
 
+	const {
+		data: beneficiaries,
+		loading: beneficiariesLoading,
+		error: beneficiariesError,
+	} = useBeneficiaries(specialFundraiser);
 	const currentBeneficiary = beneficiaries.find(
 		(entry) =>
 			entry.id === beneficiary || entry.moreInfoLink === location.pathname,
 	);
+	// On a child's page the transfer title comes from the API. Until it is
+	// known, a donation would be booked as a general "Darowizna", so the
+	// button stays disabled.
+	const waitingForBeneficiary =
+		specialFundraiser && (beneficiariesLoading || beneficiariesError);
 
 	useEffect(() => {
 		if (specialFundraiser && currentBeneficiary?.transferTitle) {
@@ -274,7 +287,7 @@ export default function HelpUsSide({
 						isAnotherButton
 					/>
 				</div>
-				{specialFundraiser === true && !currentBeneficiary?.angel && (
+				{specialFundraiser === true && (waitingForBeneficiary || (currentBeneficiary && !currentBeneficiary.angel)) && (
 					<p
 						className="content"
 						style={{
@@ -286,7 +299,7 @@ export default function HelpUsSide({
 						}}
 					>
                         <span style={{ display: "block" }}>Wpłata bezpośrednio dla </span>
-						<strong> {transferTitle.replace(/^WS\d+ - /, "")}</strong>
+						<strong> {waitingForBeneficiary ? "…" : currentBeneficiary?.name}</strong>
 					</p>
 				)}
 				{showValueTextField && (
@@ -384,10 +397,15 @@ export default function HelpUsSide({
 							type="submit"
 							id={"buttonSubmit"}
 							onClick={handlePayment}
-							disabled={disabled === true}
+							disabled={disabled === true || waitingForBeneficiary}
 						>
 							Wesprzyj🤍
 						</button>
+					)}
+					{specialFundraiser && beneficiariesError && (
+						<p className="content" role="alert" style={{ fontSize: "14px", color: "#EC1A3B", marginTop: "8px" }}>
+							Nie udało się wczytać zbiórki. Odśwież stronę.
+						</p>
 					)}
 					{showFundraiserBar && !specialFundraiser && currentValue !== -1 && (
 						<div style={{ marginTop: "20px" }}>
@@ -454,7 +472,7 @@ export default function HelpUsSide({
 							className="content"
 							style={{ fontSize: "13px", fontWeight: "bold" }}
 						>
-							{transferTitle}
+							{waitingForBeneficiary ? "…" : transferTitle}
 						</p>
 					</div>
 				)}

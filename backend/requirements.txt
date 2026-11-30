@@ -6,3 +6,4 @@ slowapi==0.1.9
 firebase-admin==6.5.0
 openpyxl==3.1.5
 tzdata
+nh3==0.3.8

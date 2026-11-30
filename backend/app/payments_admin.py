@@ -11,7 +11,7 @@ from datetime import date, datetime, time, timedelta
 from io import BytesIO
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from openpyxl import Workbook
 from openpyxl.styles import Font
@@ -19,7 +19,7 @@ from openpyxl.utils import get_column_letter
 
 from app.db import get_firestore_client
 from app.limiter import limiter
-from app.routes import check_admin_password
+from app.routes import require_admin_password
 
 router = APIRouter()
 
@@ -28,10 +28,6 @@ GENERAL = "Darowizna ogólna"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 MAX_RANGE_DAYS = 3 * 366
 _ISO_PREFIX = re.compile(r"^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})(?:\.\d+)?(.*)$")
-
-
-def require_admin_password(x_password: str = Header(...)) -> None:
-    check_admin_password(x_password)
 
 
 def _parse_time(raw) -> datetime:

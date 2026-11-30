@@ -25,24 +25,3 @@ export const POLACZENI_W_KRYZYSIE = [
   u('polaczeni_w_kryzysie/9.png'), u('polaczeni_w_kryzysie/10.png'),
   u('polaczeni_w_kryzysie/11.JPG'),
 ];
-
-export const BENEFICIARIES = {
-  ws1: u('beneficiaries/WS1-DanusiaGrzyb.JPG'),
-  ws2: u('beneficiaries/WS2-FranciszekGrzyb.JPG'),
-  ws3: u('beneficiaries/WS3-CyprianZawadzki.png'),
-  ws4: u('beneficiaries/WS4-MikolajWegierski.JPG'),
-  ws5: u('beneficiaries/WS5-CecyliaSuchocka.JPG'),
-  ws6: u('beneficiaries/WS6-HubertSzymborski.png'),
-  ws7: u('beneficiaries/WS7-NikodemKochel.jpeg'),
-  ws8_1: u('beneficiaries/WS8-2-AgnieszkaPtaszek.JPG'),
-  ws8_2: u('beneficiaries/WS8-1-AgnieszkaPtaszek.JPG'),
-  ws8_3: u('beneficiaries/WS8-3-AgnieszkaPtaszek.JPG'),
-  ws9: u('beneficiaries/WS9-AlicjaWilk.png'),
-  ws10: u('beneficiaries/WS10-BasiaMroz.JPG'),
-  ws11: u('beneficiaries/WS11-KamilDudek.JPG'),
-  ws12_1: u('beneficiaries/WS12-1-MajaJatczak.jpeg'),
-  ws12_2: u('beneficiaries/WS12-2-MajaJatczak.jpeg'),
-  ws12_3: u('beneficiaries/WS12-3-MajaJatczak.jpeg'),
-  ws13: u('beneficiaries/WS13-JulianKrol.jpg'),
-
-};

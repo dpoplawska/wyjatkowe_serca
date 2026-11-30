@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://wyjatkoweserca.pl", "https://www.wyjatkoweserca.pl", "http://localhost:3000"],
+    "method": ["PUT", "GET"],
+    "responseHeader": ["Content-Type", "x-goog-content-length-range"],
+    "maxAgeSeconds": 3600
+  }
+]

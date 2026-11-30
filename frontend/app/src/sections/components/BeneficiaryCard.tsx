@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Beneficiary } from "./beneficiaries/BeneficiariesData.tsx";
+import type { Beneficiary } from "./beneficiaries/types.ts";
 
 type BeneficiaryCardProps = {
   beneficiary: Beneficiary;

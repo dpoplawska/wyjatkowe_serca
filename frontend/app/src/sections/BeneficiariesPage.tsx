@@ -2,7 +2,7 @@ import "./css/Main.css";
 import HelpUsSide from "./HelpUsSide.tsx";
 import SocialsSide from "./SocialsSide.tsx";
 import BeneficiaryCard from "./components/BeneficiaryCard.tsx";
-import { beneficiaries } from "./components/beneficiaries/BeneficiariesData.tsx";
+import { useBeneficiaries } from "../app/useBeneficiaries.ts";
 import { useState, type CSSProperties } from "react";
 import SearchIcon from "@mui/icons-material/Search";
 import MedicalInformationOutlinedIcon from "@mui/icons-material/MedicalInformationOutlined";
@@ -10,12 +10,44 @@ import {
   Autocomplete,
   Checkbox,
   FormControlLabel,
+  Skeleton,
   TextField,
 } from "@mui/material";
 import useSidePositionAdjustment from "./hooks/useSidePositionAdjustment.tsx";
 
+function CardSkeleton() {
+  return (
+    <div className="col-12 col-md-6 col-xl-4 mb-4 d-flex" aria-hidden="true">
+      <div
+        style={{
+          width: "100%",
+          background: "#fff",
+          border: "1px solid #eee",
+          borderRadius: 16,
+          overflow: "hidden",
+          boxShadow: "0 2px 8px rgba(46,46,46,0.08)",
+        }}
+      >
+        <div style={{ position: "relative", width: "100%", paddingTop: "125%" }}>
+          <Skeleton
+            variant="rectangular"
+            animation="wave"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+          />
+        </div>
+        <div style={{ padding: "16px 16px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+          <Skeleton variant="text" width="60%" height={32} />
+          <Skeleton variant="text" width="80%" />
+          <Skeleton variant="rounded" width="100%" height={42} style={{ borderRadius: 12, marginTop: 6 }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BeneficiariesPage() {
   const { isMediumScreen, top } = useSidePositionAdjustment();
+  const { data: beneficiaries, loading, error } = useBeneficiaries();
   const [searchName, setSearchName] = useState("");
   const [filterDisorder, setFilterDisorder] = useState("");
   const [onlyAfterHeartTransplant, setOnlyAfterHeartTransplant] =
@@ -180,7 +212,7 @@ export default function BeneficiariesPage() {
               className="col-12 d-flex justify-content-center align-items-center"
               style={{ gap: 12, color: "#616161", fontSize: 14, marginTop: 4 }}
             >
-              <span>
+              <span style={{ visibility: loading || error ? "hidden" : "visible" }}>
                 Pokazujemy {filteredBeneficiaries.length} z{" "}
                 {filtersActive ? beneficiaries.length : active.length}{" "}
                 podopiecznych
@@ -209,7 +241,26 @@ export default function BeneficiariesPage() {
 
         <div className="album py-3">
           <div className="container">
-            {filteredBeneficiaries.length === 0 ? (
+            {loading ? (
+              <div className="row" aria-busy="true">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <CardSkeleton key={i} />
+                ))}
+              </div>
+            ) : error ? (
+              <div
+                role="alert"
+                style={{
+                  textAlign: "center",
+                  padding: "48px 16px",
+                  color: "#616161",
+                }}
+              >
+                <p className="highlight" style={{ fontSize: 22 }}>
+                  Nie udało się wczytać listy podopiecznych. Odśwież stronę.
+                </p>
+              </div>
+            ) : filteredBeneficiaries.length === 0 ? (
               <div
                 style={{
                   textAlign: "center",

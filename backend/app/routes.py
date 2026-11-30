@@ -461,8 +461,15 @@ def revoke_guest(guest_uid: str, uid: str = Depends(require_consent)) -> dict:
 def check_admin_password(x_password: str):
     if os.getenv("ENV") == "dev":
         return
-    if not hmac.compare_digest(x_password, os.getenv("ACCESS_PASSWORD", "")):
+    expected = os.getenv("ACCESS_PASSWORD", "")
+    # An unset ACCESS_PASSWORD must not let an empty password in.
+    if not expected or not hmac.compare_digest(x_password, expected):
         raise HTTPException(status_code=401, detail="Invalid password")
+
+
+def require_admin_password(x_password: str = Header(...)) -> None:
+    """Dependency for /admin panel endpoints: the shared password in `x-password`."""
+    check_admin_password(x_password)
 
 
 @router.get("/payments/all")

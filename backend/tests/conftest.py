@@ -70,8 +70,8 @@ def dev_auth(uid: str = "test-uid") -> dict:
 
 # ---------------------------------------------------------------------------
 # In-memory Firestore: collection/document/subcollection paths, get/set/
-# update/delete/stream. Prefer this over MagicMock chains when a test touches
-# more than one collection or a subcollection.
+# update/delete/stream and transactions. Prefer this over MagicMock chains when
+# a test touches more than one collection or a subcollection.
 
 
 class FakeSnap:
@@ -89,7 +89,7 @@ class FakeDocRef:
         self.store = store
         self.path = path
 
-    def get(self):
+    def get(self, transaction=None):
         return FakeSnap(self.path.split("/")[-1], self.store.get(self.path))
 
     def set(self, data, merge=False):
@@ -144,12 +144,43 @@ class FakeQuery:
                 yield snap
 
 
+class FakeTransaction:
+    """Enough of firestore.Transaction for the real @firestore.transactional:
+    writes are buffered and applied on commit, dropped on rollback."""
+    _read_only = False
+    _max_attempts = 1
+    _id = b"fake-transaction"
+
+    def __init__(self):
+        self._writes = []
+
+    def _clean_up(self):
+        self._writes = []
+
+    def _begin(self, retry_id=None):
+        pass
+
+    def _commit(self):
+        for ref, data in self._writes:
+            ref.set(data)
+        self._writes = []
+
+    def _rollback(self):
+        self._writes = []
+
+    def set(self, ref, data):
+        self._writes.append((ref, dict(data)))
+
+
 class FakeDb:
     def __init__(self, store=None):
         self.store = store if store is not None else {}
 
     def collection(self, name):
         return FakeCollection(self.store, name)
+
+    def transaction(self):
+        return FakeTransaction()
 
 
 @pytest.fixture

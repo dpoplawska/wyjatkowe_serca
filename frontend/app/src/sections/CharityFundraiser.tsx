@@ -20,7 +20,7 @@ export default function CharityFundraser({ specialFundraiser, beneficiary }: { s
             <div className="col-xs-12 col-lg-2" id="left-side">
                 {isMediumScreen ? (
                     <div className="position-fixed" style={{ top: top + '%' }}><HelpUsSide showFundraiserBar={true} specialFundraiser={specialFundraiser} beneficiary={beneficiary} /></div>
-                ) : <HelpUsSide showFundraiserBar={true} specialFundraiser={specialFundraiser} />}
+                ) : <HelpUsSide showFundraiserBar={true} specialFundraiser={specialFundraiser} beneficiary={beneficiary} />}
             </div>
             <div className="col-xs-12 col-lg-7" id="fundraiser-content">
                 {specialFundraiser ? <SpecialFundraiserBody beneficiary={beneficiary}/> : <DefaultFundraiserBody />}

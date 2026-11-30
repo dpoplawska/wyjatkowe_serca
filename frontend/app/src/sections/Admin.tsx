@@ -1,8 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import "./css/Main.css";
 
 import { API } from '../app/config.ts';
 import ExportPaymentsDialog, { GENERAL_DONATION, iso } from './components/ExportPaymentsDialog.tsx';
+import { WRONG_PASSWORD } from './admin/adminApi.ts';
+
+// Lazy: the description editor (Tiptap) stays out of the public bundle.
+const BeneficiariesTab = lazy(() => import('./admin/BeneficiariesTab.tsx'));
 
 interface TableData {
   id: string;
@@ -97,10 +101,12 @@ function SortTh<T>({ col, label, sortConfig, onSort }: { col: keyof T; label: st
 }
 
 export default function Admin({ password }: AdminProps) {
-  const [activeTab, setActiveTab] = useState<'purchases' | 'payments'>('purchases');
+  const [activeTab, setActiveTab] = useState<'purchases' | 'payments' | 'beneficiaries'>('purchases');
 
   const [rawPurchases, setRawPurchases] = useState<TableData[]>([]);
   const [rawPayments, setRawPayments] = useState<PaymentData[]>([]);
+  // LoginPage lets any password through; only the backend rejects it.
+  const [wrongPassword, setWrongPassword] = useState(false);
 
   const [filterPurchaseStatus, setFilterPurchaseStatus] = useState('');
   const [filterPaymentStatus, setFilterPaymentStatus] = useState('');
@@ -119,6 +125,7 @@ export default function Admin({ password }: AdminProps) {
   const fetchCollection = useCallback(async (path: string, setter: (data: any[]) => void) => {
     try {
       const res = await fetch(`${API}/${path}`, { headers: { 'x-password': password } });
+      if (res.status === 401) setWrongPassword(true);
       if (!res.ok) return;
       setter(await res.json());
     } catch { }
@@ -159,14 +166,12 @@ export default function Admin({ password }: AdminProps) {
   const purchaseTotal = useMemo(() => filteredPurchases.filter(r => r.status === 'CONFIRMED').reduce((s, r) => s + r.amount, 0), [filteredPurchases]);
   const paymentTotal = useMemo(() => filteredPayments.filter(r => r.status === 'CONFIRMED').reduce((s, r) => s + r.amount, 0), [filteredPayments]);
 
-  const noData = rawPurchases.length === 0 && rawPayments.length === 0;
-
-  if (noData) {
+  if (wrongPassword) {
     return (
       <section className="main">
         <div className="col-xs-12 col-lg-11" id="fundraiser-content">
           <div className="admin-panel">
-            <h4>Brak danych do wyświetlenia lub błędne hasło.</h4>
+            <h4 role="alert" style={{ color: "#EC1A3B" }}>{WRONG_PASSWORD}</h4>
           </div>
         </div>
       </section>
@@ -183,6 +188,7 @@ export default function Admin({ password }: AdminProps) {
             {([
               { key: 'purchases', label: `Sklep (${rawPurchases.length})` },
               { key: 'payments', label: `Wpłaty (${rawPayments.length})` },
+              { key: 'beneficiaries', label: 'Podopieczni' },
             ] as { key: typeof activeTab; label: string }[]).map(({ key, label }) => (
               <button
                 key={key}
@@ -204,6 +210,12 @@ export default function Admin({ password }: AdminProps) {
               </button>
             ))}
           </div>
+
+          {activeTab === 'beneficiaries' && (
+            <Suspense fallback={<p>Ładowanie…</p>}>
+              <BeneficiariesTab password={password} />
+            </Suspense>
+          )}
 
           {activeTab === 'purchases' && (
             <div>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation, useParams } from 'react-router-dom';
 import './App.css';
 import Main from './sections/Main.tsx';
 import Footer from './sections/Footer.tsx';
@@ -12,7 +12,12 @@ import BeneficiariesPage from './sections/BeneficiariesPage.tsx';
 import ConnectedInCrisisPage from './sections/ConnectedInCrisisPage.tsx';
 import FinancialReportsPage from './sections/FinancialReportsPage.tsx';
 import PatientAppPage from './sections/PatientAppPage.tsx';
-import { beneficiaries } from './sections/components/beneficiaries/BeneficiariesData.tsx';
+
+function BeneficiaryFundraiserRoute() {
+  const { id } = useParams();
+  // key: a fresh page (carousel index, donation form) when moving between children.
+  return <CharityFundraser key={id} specialFundraiser={true} beneficiary={id} />;
+}
 
 function AppContent() {
   const { pathname } = useLocation();
@@ -38,18 +43,7 @@ function AppContent() {
           <Route path="/" element={<Main />} />
           <Route path="/dziekujemy" element={<ThankYou />} />
           <Route path="/zbiorka/fundacja" element={<CharityFundraser specialFundraiser={false} />} />
-          {beneficiaries.map(({ id, moreInfoLink }) => (
-            <Route
-              key={id}
-              path={moreInfoLink}
-              element={
-                <CharityFundraser
-                  specialFundraiser={true}
-                  beneficiary={id}
-                />
-              }
-            />
-          ))}
+          <Route path="/zbiorka/:id" element={<BeneficiaryFundraiserRoute />} />
           <Route path="polaczeni_w_kryzysie" element={<ConnectedInCrisisPage/>}/>
           <Route path="/podopieczni" element={<BeneficiariesPage />} />
           <Route path="/sklep" element={<Shop />} />
