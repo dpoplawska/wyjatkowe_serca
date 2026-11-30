@@ -1,12 +1,41 @@
 import { BENEFICIARIES } from "../../../app/mediaUrls.ts";
-const { ws1, ws2, ws3, ws4, ws5, ws6, ws7, ws8_1, ws8_2, ws8_3, ws9, ws10, ws11, ws12_1, ws12_2, ws12_3 } =
-  BENEFICIARIES;
+const {
+  ws1,
+  ws2,
+  ws3,
+  ws4,
+  ws5,
+  ws6,
+  ws7,
+  ws8_1,
+  ws8_2,
+  ws8_3,
+  ws9,
+  ws10,
+  ws11,
+  ws12_1,
+  ws12_2,
+  ws12_3,
+  ws13,
+} = BENEFICIARIES;
 
-export const beneficiaries = [
+export type Beneficiary = {
+  id: string;
+  name: string;
+  disorder: string[];
+  sectionsImageUrl: string[];
+  moreInfoLink: string;
+  transferTitle?: string;
+  description: string;
+  afterHeartTransplant?: boolean;
+  angel?: boolean;
+};
+
+export const beneficiaries: Beneficiary[] = [
   {
     id: "danuta_grzyb",
     name: "Danuta Grzyb",
-    disorder: "Kardiomiopatia, blok przedsionkowo-komorowy III*st",
+    disorder: ["Kardiomiopatia", "blok przedsionkowo-komorowy III*st"],
     sectionsImageUrl: [ws1],
     moreInfoLink: "/zbiorka/danuta_grzyb",
     transferTitle: "WS1 - Danuta Grzyb",
@@ -38,7 +67,7 @@ export const beneficiaries = [
   {
     id: "franciszek_grzyb",
     name: "Franciszek Grzyb",
-    disorder: "blok przedsionkowo-komorowy III*st",
+    disorder: ["blok przedsionkowo-komorowy III*st"],
     sectionsImageUrl: [ws2],
     moreInfoLink: "/zbiorka/franciszek_grzyb",
     transferTitle: "WS2 - Franciszek Grzyb",
@@ -57,7 +86,9 @@ export const beneficiaries = [
   {
     id: "cyprian_zawadzki",
     name: "Cyprian Zawadzki",
-    disorder: "Dwuujściowa prawa komora typu tetralogia Fallota (Dorv typ ToF)",
+    disorder: [
+      "Dwuujściowa prawa komora typu tetralogia Fallota (Dorv typ ToF)",
+    ],
     sectionsImageUrl: [ws3],
     moreInfoLink: "/zbiorka/cyprian_zawadzki",
     transferTitle: "WS3 - Cyprian Zawadzki",
@@ -131,7 +162,7 @@ export const beneficiaries = [
   {
     id: "mikolaj_wegierski",
     name: "Mikołaj Węgierski",
-    disorder: "Kardiomiopatia",
+    disorder: ["Kardiomiopatia"],
     sectionsImageUrl: [ws4],
     moreInfoLink: "/zbiorka/mikolaj_wegierski",
     transferTitle: "WS4 - Mikołaj Węgierski",
@@ -174,7 +205,7 @@ export const beneficiaries = [
   {
     id: "cecylia_suchocka",
     name: "Cecylia Suchocka",
-    disorder: "Kardiomiopatia",
+    disorder: ["Kardiomiopatia"],
     sectionsImageUrl: [ws5],
     moreInfoLink: "/zbiorka/cecylia_suchocka",
     transferTitle: "WS5 - Cecylia Suchocka",
@@ -199,7 +230,7 @@ export const beneficiaries = [
   {
     id: "hubert_szymborski",
     name: "Hubert Szymborski",
-    disorder: "Lymphomatoid granulomatosis",
+    disorder: ["Lymphomatoid granulomatosis"],
     sectionsImageUrl: [ws6],
     moreInfoLink: "/zbiorka/hubert_szymborski",
     transferTitle: "WS6 - Hubert Szymborski",
@@ -229,7 +260,7 @@ export const beneficiaries = [
   {
     id: "nikodem_kochel",
     name: "Nikodem Kochel",
-    disorder: "Zespół Fallota",
+    disorder: ["Zespół Fallota"],
     sectionsImageUrl: [ws7],
     moreInfoLink: "/zbiorka/nikodem_kochel",
     transferTitle: "WS7 - Nikodem Kochel",
@@ -279,7 +310,7 @@ export const beneficiaries = [
   {
     id: "agnieszka_ptaszek",
     name: "Agnieszka Ptaszek",
-    disorder: "TGA, Dorv, oczekuje na transplantację serca i płuc",
+    disorder: ["TGA", "Dorv", "oczekuje na transplantację serca i płuc"],
     sectionsImageUrl: [ws8_1, ws8_2, ws8_3],
     moreInfoLink: "/zbiorka/agnieszka_ptaszek",
     transferTitle: "WS8 - Agnieszka Ptaszek",
@@ -335,8 +366,12 @@ Rodzice Agnieszki ❤️
   {
     id: "alicja_wilk",
     name: "Alicja Wilk",
-    disorder:
-      "Dekstrokardia, hipoplazja prawego płuca oraz wcześniacza retinopatia, atrezja przełyku z przetoką tchawiczo-przełykową",
+    disorder: [
+      "Dekstrokardia",
+      "Hipoplazja prawego płuca",
+      "Wcześniacza retinopatia",
+      "Atrezja przełyku z przetoką tchawiczo-przełykową",
+    ],
     sectionsImageUrl: [ws9],
     moreInfoLink: "/zbiorka/alicja_wilk",
     transferTitle: "WS9 - Alicja Wilk",
@@ -353,7 +388,7 @@ W czerwcu przłeszła kolejną poważną operację usunięcia ziarniny, która c
   {
     id: "basia_mroz",
     name: "Basia Mróz",
-    disorder: "Pamięci Wyjątkowego Aniołka",
+    disorder: ["Pamięci Wyjątkowego Aniołka"],
     sectionsImageUrl: [ws10],
     moreInfoLink: "/zbiorka/basia_mroz",
     angel: true,
@@ -387,11 +422,11 @@ Do zobaczenia, Basiu… 🕊️
 Myślami i sercem jesteśmy z Rodziną Basi. 🤍
 </p>
 `,
-	},
-	  {
+  },
+  {
     id: "kamil_dudek",
     name: "Kamil Dudek",
-    disorder: "Pamięci Wyjątkowego Aniołka",
+    disorder: ["Pamięci Wyjątkowego Aniołka"],
     sectionsImageUrl: [ws11],
     moreInfoLink: "/zbiorka/kamil_dudek",
     angel: true,
@@ -426,10 +461,10 @@ Do zobaczenia tam, gdzie góry dotykają nieba. 🤍
 </p>
 `,
   },
-	 {
+  {
     id: "maja_jatczak",
     name: "Maja Jatczak",
-    disorder: "Oczekuje na transplantację serca",
+    disorder: ["Oczekuje na transplantację serca"],
     sectionsImageUrl: [ws12_2, ws12_1, ws12_3],
     moreInfoLink: "/zbiorka/maja_jatczak",
     transferTitle: "WS12 - Maja Jatczak",
@@ -459,5 +494,55 @@ Kinga i Mateusz
 Rodzice
 </b>
 </p>`,
+  },
+  {
+    id: "julian_krol",
+    name: "Julian Król",
+    disorder: [
+      "Wrodzone wady rozwojowe przegród serca - Tetralogia Fallota - DORV z atrezją płucną",
+      "Wrodzone zarośnięcie lub zwężenie jelita grubego",
+      "Inne zmiany skórne - sinica",
+    ],
+    sectionsImageUrl: [ws13],
+    moreInfoLink: "/zbiorka/julian_krol",
+    transferTitle: "WS13 - Julian Król",
+    description: `
+		<p><b>Poznajcie Juliana – małego chłopca o wielkiej sile </b> </p>
+<p>
+Julian ma zaledwie 14 miesięcy, a za sobą już tak wiele doświadczeń, z którymi niejeden dorosły miałby trudność. Urodził się z zespołem VACTERL – rzadkim zespołem wad wrodzonych, który dotyka około 0,01% urodzonych dzieci.
+</p>
+<p>
+Już podczas pierwszych badań prenatalnych dowiedzieliśmy się, że ma wadę serca. Kolejne badania przyniosły następną trudną wiadomość – u Juliana stwierdzono skrzywienie kręgosłupa. Niestety, dopiero po porodzie okazało się, że to nie koniec wyzwań. Usłyszeliśmy również, że ma atrezję dwunastnicy.
+<p>
+Zamiast pierwszych chwil spędzonych w ramionach mamy, bliskości i spokojnego poznawania świata, Julek musiał rozpocząć swoją walkę o życie w szpitalu. Pierwszy miesiąc spędził w inkubatorze, a kolejny wymagał dalszej hospitalizacji, zanim mógł bezpiecznie wrócić do domu.
+</p>
+<p>
+Już w drugiej dobie życia przeszedł swoją pierwszą operację. Wydawało się, że powoli zbliżamy się do upragnionego powrotu do domu, jednak tuż przed wypisem lekarze wykryli kolejną przeszkodę. Na końcu języka Juliana znajdowała się torbiel, która utrudniała mu oddychanie i przyjmowanie pokarmów. Konieczny był kolejny zabieg.
+</p>
+<p>
+Jednym z największych wyzwań zdrowotnych Julka jest wada serca – DORV z PA i VSD. Ma już za sobą stentowanie, kilkukrotne balonikowanie oraz operację zespolenia centralnego, jednak to nie koniec leczenia kardiologicznego. Przed nim jeszcze korekcja całkowita wady serca, a w przyszłości również wymiana zastawek.
+</p>
+<p>
+Julian wymaga także 2 innych operacji dotyczących odtworzenia ciągłości przewodu pokarmowego. To następny ważny etap na jego drodze do lepszego zdrowia.
+</p>
+<p>
+Jego codzienność wiąże się z licznymi konsultacjami specjalistycznymi, kontrolami, leczeniem oraz stałą rehabilitacją, która jest niezwykle ważna dla jego dalszego rozwoju.
+</p>
+<p>
+Mimo wszystkich trudności, które spotkały go już na samym początku życia, Julek jest pogodnym, uśmiechniętym i radosnym chłopcem. Każdy jego uśmiech daje nam siłę, a każdy, nawet najmniejszy postęp, jest dla nas ogromnym powodem do dumy i szczęścia.
+</p>
+<p>
+Przed Julianem jeszcze długa droga. Kolejne operacje, rehabilitacja, wizyty u specjalistów i wiele wyzwań, którym będzie musiał stawić czoła. Zrobimy wszystko, aby zapewnić mu jak najlepsze warunki do rozwoju, leczenia i szczęśliwego dzieciństwa.
+</p>
+<p>
+Nie możemy cofnąć czasu i oszczędzić Julkowi trudnego początku, ale możemy wspólnie zrobić wiele, aby jego przyszłość była lepsza.
+</p>
+<p><b>
+Dziękujemy, że jesteście z nami.
+</b></p>
+<p><b>
+Dziękujemy, że pomagacie naszemu małemu wojownikowi walczyć o zdrowie i cieszyć się dzieciństwem. ❤️
+</b></p>
+`,
   },
 ];

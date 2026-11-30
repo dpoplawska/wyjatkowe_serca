@@ -43,4 +43,6 @@ export const BENEFICIARIES = {
   ws12_1: u('beneficiaries/WS12-1-MajaJatczak.jpeg'),
   ws12_2: u('beneficiaries/WS12-2-MajaJatczak.jpeg'),
   ws12_3: u('beneficiaries/WS12-3-MajaJatczak.jpeg'),
+  ws13: u('beneficiaries/WS13-JulianKrol.jpg'),
+
 };
