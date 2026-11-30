@@ -35,6 +35,24 @@ function ToolButton({ label, active, onClick, children }: { label: string; activ
   );
 }
 
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+
+// Gmail (<img data-emoji="😊" alt="😊">), Facebook, Messenger and Instagram
+// copy emoji as images. The editor has no image node, so those would be
+// dropped together with the emoji; put the emoji back as text. Other images
+// (real photos) are left alone.
+export function emojiImagesToText(html: string): string {
+  if (!html.includes("<img")) return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("img").forEach((img) => {
+    const emoji = ["data-emoji", "alt", "aria-label"]
+      .map((attr) => img.getAttribute(attr) ?? "")
+      .find((v) => v.length <= 16 && EMOJI.test(v));
+    if (emoji) img.replaceWith(doc.createTextNode(emoji));
+  });
+  return doc.body.innerHTML;
+}
+
 // Only what the backend sanitizer (nh3) lets through: paragraphs, bold,
 // italic, underline, lists and https/mailto links.
 export default function DescriptionEditor({ value, onChange, error }: Props) {
@@ -59,6 +77,7 @@ export default function DescriptionEditor({ value, onChange, error }: Props) {
     ],
     content: value,
     editorProps: {
+      transformPastedHTML: emojiImagesToText,
       attributes: {
         "aria-label": "Opis",
         style: "min-height: 220px; padding: 12px 14px; outline: none; font-family: Quicksand; line-height: 1.5;",
