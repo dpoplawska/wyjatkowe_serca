@@ -21,10 +21,13 @@ type Props = {
   onClose: () => void;
   password: string;
   beneficiaries: string[];
+  // Pre-filled from the table's filters every time the dialog opens.
+  initialFrom: string;
+  initialTo: string;
   initialBeneficiary: string;
 };
 
-const iso = (d: Date) =>
+export const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const PRESETS: { label: string; range: () => [string, string] }[] = [
@@ -61,8 +64,16 @@ const PRESETS: { label: string; range: () => [string, string] }[] = [
   },
 ];
 
-export default function ExportPaymentsDialog({ open, onClose, password, beneficiaries, initialBeneficiary }: Props) {
-  const [[from, to], setRange] = useState<[string, string]>(PRESETS[0].range());
+export default function ExportPaymentsDialog({
+  open,
+  onClose,
+  password,
+  beneficiaries,
+  initialFrom,
+  initialTo,
+  initialBeneficiary,
+}: Props) {
+  const [[from, to], setRange] = useState<[string, string]>([initialFrom, initialTo]);
   const [beneficiary, setBeneficiary] = useState(initialBeneficiary);
   const [onlyConfirmed, setOnlyConfirmed] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -70,10 +81,11 @@ export default function ExportPaymentsDialog({ open, onClose, password, benefici
 
   useEffect(() => {
     if (open) {
+      setRange([initialFrom, initialTo]);
       setBeneficiary(initialBeneficiary);
       setError("");
     }
-  }, [open, initialBeneficiary]);
+  }, [open, initialFrom, initialTo, initialBeneficiary]);
 
   const today = iso(new Date());
   const rangeError = !from || !to ? "Wybierz obie daty." : to < from ? "Data „do” jest wcześniejsza niż „od”." : "";

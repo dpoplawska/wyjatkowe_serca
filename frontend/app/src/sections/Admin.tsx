@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./css/Main.css";
 
 import { API } from '../app/config.ts';
-import ExportPaymentsDialog, { GENERAL_DONATION } from './components/ExportPaymentsDialog.tsx';
+import ExportPaymentsDialog, { GENERAL_DONATION, iso } from './components/ExportPaymentsDialog.tsx';
 
 interface TableData {
   id: string;
@@ -143,6 +143,15 @@ export default function Admin({ password }: AdminProps) {
     [payments.data, filterPaymentStatus, filterBeneficiary, filterDateFrom, filterDateTo]);
 
   // The export API names general donations the way the spreadsheet does.
+  // Export defaults mirror the table: its date filters, or — when a bound is
+  // empty and the table shows everything — the oldest donation / today.
+  const oldestPaymentDate = useMemo(() => rawPayments
+    .map(r => (r.modifiedAt ?? '').slice(0, 10))
+    .filter(Boolean)
+    .sort()[0] ?? iso(new Date()), [rawPayments]);
+  const exportFrom = filterDateFrom || oldestPaymentDate;
+  const exportTo = filterDateTo || iso(new Date());
+
   const exportBeneficiaries = useMemo(
     () => uniqueBeneficiaries.map(b => b === '(ogólna)' ? GENERAL_DONATION : b),
     [uniqueBeneficiaries]);
@@ -257,6 +266,8 @@ export default function Admin({ password }: AdminProps) {
             onClose={() => setExportOpen(false)}
             password={password}
             beneficiaries={exportBeneficiaries}
+            initialFrom={exportFrom}
+            initialTo={exportTo}
             initialBeneficiary={filterBeneficiary === '(ogólna)' ? GENERAL_DONATION : filterBeneficiary}
           />
 
