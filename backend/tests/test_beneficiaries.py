@@ -69,6 +69,7 @@ def counter(db):
 
 ADMIN_CALLS = [
     ("get", "/admin/beneficiaries", None),
+    ("get", "/admin/beneficiaries/next-number", None),
     ("post", "/admin/beneficiaries", body() | {"id": "julian_krol"}),
     ("put", "/admin/beneficiaries/julian_krol", body()),
     ("post", "/admin/beneficiaries/julian_krol/image-upload", {"contentType": "image/jpeg", "size": 1000}),
@@ -135,12 +136,70 @@ def test_duplicate_slug_is_409_and_counter_unchanged(client, db, bucket):
     assert db.store["beneficiaries/julian_krol"]["transferTitle"] == "WS13 - Julian Król"
 
 
-def test_client_cannot_set_number_or_transfer_title(client, db, bucket):
-    res = create(client, bucket, number=99, transferTitle="WS99 - X")
+def test_client_cannot_set_transfer_title(client, db, bucket):
+    res = create(client, bucket, transferTitle="WS99 - X")
     assert res.status_code == 201
-    doc = db.store["beneficiaries/julian_krol"]
-    assert doc["number"] == 1
-    assert doc["transferTitle"] == "WS1 - Julian Król"
+    assert db.store["beneficiaries/julian_krol"]["transferTitle"] == "WS1 - Julian Król"
+
+
+def test_next_number(client, db):
+    assert client.get("/admin/beneficiaries/next-number", headers=ADMIN).json() == {"next": 1}
+    db.collection("counters").document("beneficiaries").set({"next": 14})
+    assert client.get("/admin/beneficiaries/next-number", headers=ADMIN).json() == {"next": 14}
+
+
+def test_chosen_number_above_counter_moves_counter_past_it(client, db, bucket):
+    db.collection("counters").document("beneficiaries").set({"next": 14})
+    res = create(client, bucket, number=20)
+    assert res.status_code == 201
+    assert res.json()["transferTitle"] == "WS20 - Julian Król"
+    assert db.store["beneficiaries/julian_krol"]["number"] == 20
+    assert counter(db) == 21
+
+
+def test_chosen_free_number_below_counter_keeps_counter(client, db, bucket):
+    seed(db, "danuta_grzyb", 1)
+    db.collection("counters").document("beneficiaries").set({"next": 14})
+    res = create(client, bucket, number=5)
+    assert res.status_code == 201
+    assert db.store["beneficiaries/julian_krol"]["transferTitle"] == "WS5 - Julian Król"
+    assert counter(db) == 14
+
+
+def test_chosen_number_equal_to_counter_behaves_like_default(client, db, bucket):
+    db.collection("counters").document("beneficiaries").set({"next": 14})
+    assert create(client, bucket, number=14).json()["number"] == 14
+    assert counter(db) == 15
+
+
+def test_taken_number_is_409_and_nothing_written(client, db, bucket):
+    seed(db, "danuta_grzyb", 1)
+    db.collection("counters").document("beneficiaries").set({"next": 14})
+    res = create(client, bucket, number=1)
+    assert res.status_code == 409
+    assert "WS1" in res.json()["detail"]
+    assert "beneficiaries/julian_krol" not in db.store
+    assert counter(db) == 14
+
+
+def test_default_number_taken_is_409(client, db, bucket):
+    # Someone already picked the counter's number by hand.
+    seed(db, "danuta_grzyb", 14)
+    db.collection("counters").document("beneficiaries").set({"next": 14})
+    assert create(client, bucket).status_code == 409
+
+
+@pytest.mark.parametrize("number", [0, -3, 10000, "abc"])
+def test_bad_number_rejected(client, bucket, number):
+    assert create(client, bucket, number=number).status_code == 422
+
+
+def test_update_ignores_number(client, db, bucket):
+    seed(db, "julian_krol", 13)
+    bucket.existing.update(body()["images"])
+    res = client.put("/admin/beneficiaries/julian_krol", json=body(number=99), headers=ADMIN)
+    assert res.status_code == 200
+    assert db.store["beneficiaries/julian_krol"]["number"] == 13
 
 
 @pytest.mark.parametrize("slug", ["Julian", "julian-krol", "ab", "_x_", "fundacja", "julian__krol"])

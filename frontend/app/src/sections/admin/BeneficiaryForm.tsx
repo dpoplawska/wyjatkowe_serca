@@ -55,6 +55,9 @@ export default function BeneficiaryForm({ password, initial, all, onSaved, onCan
   const [name, setName] = useState(initial?.name ?? "");
   const [slug, setSlug] = useState(initial?.id ?? "");
   const [slugTouched, setSlugTouched] = useState(false);
+  // WS number, editable only when adding; prefilled with the counter's next number.
+  const [number, setNumber] = useState(initial ? String(initial.number) : "");
+  const [numberTouched, setNumberTouched] = useState(false);
   const [disorder, setDisorder] = useState<string[]>(initial?.disorder ?? []);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [images, setImages] = useState<Image[]>(
@@ -76,6 +79,23 @@ export default function BeneficiaryForm({ password, initial, all, onSaved, onCan
   const fileInput = useRef<HTMLInputElement>(null);
 
   const touch = () => setDirty(true);
+
+  useEffect(() => {
+    if (!creating) return;
+    let alive = true;
+    const fallback = String(Math.max(0, ...all.map((b) => b.number)) + 1);
+    adminFetch<{ next: number }>(password, "/admin/beneficiaries/next-number")
+      .then((r) => String(r.next))
+      .catch(() => fallback)
+      .then((next) => {
+        if (alive) setNumber((current) => (numberTouched || current ? current : next));
+      });
+    return () => {
+      alive = false;
+    };
+    // Only on opening the form; later edits are the admin's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Leaving the page with unsaved changes asks first.
   useEffect(() => {
@@ -108,6 +128,13 @@ export default function BeneficiaryForm({ password, initial, all, onSaved, onCan
           : all.some((b) => b.id === slug)
             ? "Podopieczny z takim adresem już istnieje"
             : "",
+    number: !creating
+      ? ""
+      : !/^\d{1,4}$/.test(number) || Number(number) < 1
+        ? "Wpisz numer od 1 do 9999"
+        : all.some((b) => b.number === Number(number))
+          ? `Numer WS${Number(number)} ma już ${all.find((b) => b.number === Number(number))!.name}`
+          : "",
     description: description.replace(/<[^>]*>|&nbsp;|\s/g, "") ? "" : "Opis nie może być pusty",
     images: images.length === 0 ? "Dodaj co najmniej jedno zdjęcie" : "",
   };
@@ -186,7 +213,7 @@ export default function BeneficiaryForm({ password, initial, all, onSaved, onCan
       if (creating) {
         const res = await adminFetch<{ transferTitle: string }>(password, "/admin/beneficiaries", {
           method: "POST",
-          body: JSON.stringify({ ...body, id: slug }),
+          body: JSON.stringify({ ...body, id: slug, number: Number(number) }),
         });
         setDirty(false);
         onSaved(
@@ -240,11 +267,41 @@ export default function BeneficiaryForm({ password, initial, all, onSaved, onCan
           error={!!show("name")}
           helperText={
             show("name") ||
-            (creating ? "Tytuł przelewu (np. „WS14 - Imię Nazwisko”) nadaje się przy pierwszym zapisie i potem się nie zmienia." : "Zmiana imienia nie zmienia tytułu przelewu.")
+            (creating
+              ? `Tytuł przelewu: „WS${number || "…"} - ${name.trim() || "Imię Nazwisko"}”. Nadaje się przy pierwszym zapisie i potem się nie zmienia.`
+              : "Zmiana imienia nie zmienia tytułu przelewu.")
           }
           sx={field}
         />
       </div>
+
+      {creating && (
+        <div style={section}>
+          <TextField
+            id="beneficiary-number"
+            label="Numer podopiecznego"
+            required
+            value={number}
+            onChange={(e) => {
+              setNumber(e.target.value.replace(/\D/g, "").slice(0, 4));
+              setNumberTouched(true);
+              touch();
+            }}
+            error={(submitted || !!number) && !!errors.number}
+            helperText={
+              ((submitted || number) && errors.number) ||
+              "Domyślnie kolejny wolny numer. Możesz wpisać inny, jeśli nikt go nie ma. Po zapisaniu nie można go zmienić."
+            }
+            slotProps={{
+              input: { startAdornment: <InputAdornment position="start">WS</InputAdornment> },
+              htmlInput: { inputMode: "numeric" },
+            }}
+            fullWidth
+            // Narrow input, full-width helper text underneath.
+            sx={{ ...field, "& .MuiOutlinedInput-root": { ...field["& .MuiOutlinedInput-root"], maxWidth: 260 } }}
+          />
+        </div>
+      )}
 
       <div style={section}>
         <TextField

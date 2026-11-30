@@ -109,6 +109,8 @@ class BeneficiaryIn(BaseModel):
 
 class BeneficiaryCreate(BeneficiaryIn):
     id: str = Field(pattern=SLUG, min_length=3, max_length=60)
+    # WS number chosen in the form; None means the next one from the counter.
+    number: int | None = Field(default=None, ge=1, le=9999)
 
     @field_validator("id")
     @classmethod
@@ -190,15 +192,30 @@ def admin_list(_: None = Depends(require_admin_password)) -> list[dict]:
     return sorted((_to_admin(s.id, s.to_dict()) for s in snaps), key=lambda b: b["number"])
 
 
+def _next_number(db, tx=None) -> int:
+    counter = db.collection(COUNTER[0]).document(COUNTER[1])
+    return (counter.get(transaction=tx).to_dict() or {}).get("next", 1)
+
+
+@router.get("/admin/beneficiaries/next-number")
+def admin_next_number(_: None = Depends(require_admin_password)) -> dict:
+    return {"next": _next_number(get_firestore_client())}
+
+
 @gcf.transactional
-def _create_tx(tx, db, slug: str, data: dict) -> int:
+def _create_tx(tx, db, slug: str, data: dict, requested: int | None) -> int:
     ref = db.collection(COLLECTION).document(slug)
     counter = db.collection(COUNTER[0]).document(COUNTER[1])
     # In a Firestore transaction every read must come before any write.
     if ref.get(transaction=tx).exists:
         raise HTTPException(409, "Podopieczny z takim adresem już istnieje")
-    number = (counter.get(transaction=tx).to_dict() or {}).get("next", 1)
-    tx.set(counter, {"next": number + 1})
+    next_number = _next_number(db, tx)
+    number = requested or next_number
+    taken = db.collection(COLLECTION).where("number", "==", number).get(transaction=tx)
+    if taken:
+        raise HTTPException(409, f"Numer WS{number} ma już inny podopieczny")
+    # A number above the counter moves it past; a free lower one (a gap) leaves it.
+    tx.set(counter, {"next": max(next_number, number + 1)})
     tx.set(ref, data | {"number": number, "transferTitle": f"WS{number} - {data['name']}"})
     return number
 
@@ -209,8 +226,8 @@ def admin_create(request: Request, body: BeneficiaryCreate, _: None = Depends(re
     _check_images_exist(body.images)
     db = get_firestore_client()
     now = _now()
-    data = body.model_dump(exclude={"id"}) | {"createdAt": now, "updatedAt": now}
-    number = _create_tx(db.transaction(), db, body.id, data)
+    data = body.model_dump(exclude={"id", "number"}) | {"createdAt": now, "updatedAt": now}
+    number = _create_tx(db.transaction(), db, body.id, data, body.number)
     invalidate_cache()
     return {"id": body.id, "number": number, "transferTitle": f"WS{number} - {body.name}"}
 

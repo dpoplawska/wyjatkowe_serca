@@ -143,6 +143,9 @@ class FakeQuery:
             if (snap.to_dict() or {}).get(self.field) == self.value:
                 yield snap
 
+    def get(self, transaction=None):
+        return list(self.stream())
+
 
 class FakeTransaction:
     """Enough of firestore.Transaction for the real @firestore.transactional:
