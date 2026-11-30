@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./css/Main.css";
 
 import { API } from '../app/config.ts';
+import ExportPaymentsDialog, { GENERAL_DONATION } from './components/ExportPaymentsDialog.tsx';
 
 interface TableData {
   id: string;
@@ -104,6 +105,9 @@ export default function Admin({ password }: AdminProps) {
   const [filterPurchaseStatus, setFilterPurchaseStatus] = useState('');
   const [filterPaymentStatus, setFilterPaymentStatus] = useState('');
   const [filterBeneficiary, setFilterBeneficiary] = useState('');
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
+  const [exportOpen, setExportOpen] = useState(false);
 
   const purchases = useSortedData<TableData>(rawPurchases, { key: 'modifiedAt', direction: 'desc' });
   const payments = useSortedData<PaymentData>(rawPayments, { key: 'modifiedAt', direction: 'desc' });
@@ -132,8 +136,16 @@ export default function Admin({ password }: AdminProps) {
   const filteredPayments = useMemo(() =>
     payments.data
       .filter(r => !filterPaymentStatus || r.status === filterPaymentStatus)
-      .filter(r => !filterBeneficiary || (r.beneficiary ?? '(ogólna)') === filterBeneficiary),
-    [payments.data, filterPaymentStatus, filterBeneficiary]);
+      .filter(r => !filterBeneficiary || (r.beneficiary ?? '(ogólna)') === filterBeneficiary)
+      // modifiedAt is Paynow's local time ("2026-11-30T21:15:00"), so its date part compares as a string.
+      .filter(r => !filterDateFrom || (r.modifiedAt ?? '').slice(0, 10) >= filterDateFrom)
+      .filter(r => !filterDateTo || ((r.modifiedAt ?? '').slice(0, 10) <= filterDateTo && !!r.modifiedAt)),
+    [payments.data, filterPaymentStatus, filterBeneficiary, filterDateFrom, filterDateTo]);
+
+  // The export API names general donations the way the spreadsheet does.
+  const exportBeneficiaries = useMemo(
+    () => uniqueBeneficiaries.map(b => b === '(ogólna)' ? GENERAL_DONATION : b),
+    [uniqueBeneficiaries]);
 
   const purchaseTotal = useMemo(() => filteredPurchases.filter(r => r.status === 'CONFIRMED').reduce((s, r) => s + r.amount, 0), [filteredPurchases]);
   const paymentTotal = useMemo(() => filteredPayments.filter(r => r.status === 'CONFIRMED').reduce((s, r) => s + r.amount, 0), [filteredPayments]);
@@ -240,6 +252,14 @@ export default function Admin({ password }: AdminProps) {
             </div>
           )}
 
+          <ExportPaymentsDialog
+            open={exportOpen}
+            onClose={() => setExportOpen(false)}
+            password={password}
+            beneficiaries={exportBeneficiaries}
+            initialBeneficiary={filterBeneficiary === '(ogólna)' ? GENERAL_DONATION : filterBeneficiary}
+          />
+
           {activeTab === 'payments' && (
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px", flexWrap: "wrap" }}>
@@ -261,9 +281,46 @@ export default function Admin({ password }: AdminProps) {
                   <option value="">Wszyscy</option>
                   {uniqueBeneficiaries.map(b => <option key={b} value={b}>{b}</option>)}
                 </select>
+                <label className="font-semibold" htmlFor="payments-date-from">Od:</label>
+                <input
+                  id="payments-date-from"
+                  type="date"
+                  className="p-2 border rounded"
+                  value={filterDateFrom}
+                  max={filterDateTo || undefined}
+                  onChange={e => setFilterDateFrom(e.target.value)}
+                />
+                <label className="font-semibold" htmlFor="payments-date-to">Do:</label>
+                <input
+                  id="payments-date-to"
+                  type="date"
+                  className="p-2 border rounded"
+                  value={filterDateTo}
+                  min={filterDateFrom || undefined}
+                  onChange={e => setFilterDateTo(e.target.value)}
+                />
                 <span style={{ marginLeft: "auto", fontWeight: "bold" }}>
                   Łącznie (CONFIRMED): {paymentTotal} zł
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setExportOpen(true)}
+                  style={{
+                    padding: "8px 16px",
+                    border: "2px solid #2383C5",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    fontFamily: "Quicksand",
+                    fontWeight: "bold",
+                    fontSize: "15px",
+                    background: "#2383C5",
+                    color: "white",
+                    width: "auto",
+                    height: "auto",
+                  }}
+                >
+                  Eksportuj do Excela
+                </button>
               </div>
               <table className="min-w-full border-collapse bg-white shadow-md">
                 <thead>

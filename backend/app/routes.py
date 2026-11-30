@@ -97,6 +97,7 @@ def create_payment_endpoint(payment_request: PaymentRequest) -> PaymentResponse:
                 "amount": payment_request.amount,
                 "email": payment_request.email,
                 "status": payment_response.status,
+                "createdAt": datetime.now(timezone.utc),
             }
             if payment_request.beneficiary:
                 doc["beneficiary"] = payment_request.beneficiary
