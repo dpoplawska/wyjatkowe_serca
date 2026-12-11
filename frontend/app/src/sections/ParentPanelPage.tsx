@@ -247,13 +247,13 @@ function SubaccountView({ sub, asOf }: { sub: Subaccount; asOf: string | null })
         <dl style={styles.figures}>
           <Figure label={`Saldo otwarcia 01.01.${y.year}`} value={zl(y.opening)} />
           <Figure label={`Wpłaty ${y.year}`} value={zl(y.income)} />
-          <Figure label="Prowizja fundacji (5% na cele statutowe)" value={zl(y.fee)} />
+          <Figure label="Odliczenie na cele statutowe fundacji zgodnie z umową (5%)" value={zl(y.fee)} />
           <Figure label={`Wydatki ${y.year}`} value={zl(y.expense)} />
           <Figure label="Zatwierdzone do wypłaty" value={zl(y.toPay)} />
         </dl>
         <p style={styles.hint}>
-          Prowizja 5% na cele statutowe fundacji jest pobierana od wpłat od 1 września 2026 r.,
-          zgodnie z umową. Zatwierdzone faktury zmniejszają saldo w dniu zatwierdzenia; kwotę
+          Odliczenie 5% na cele statutowe fundacji zgodnie z umową dotyczy wpłat od 1 września
+          2026 r. Zatwierdzone faktury zmniejszają saldo w dniu zatwierdzenia; kwotę
           „do wypłaty” przelewamy na konto podane w umowie.
         </p>
       </div>
@@ -272,7 +272,7 @@ function SubaccountView({ sub, asOf }: { sub: Subaccount; asOf: string | null })
                 <tr>
                   <th style={styles.th}>Rok</th>
                   <th style={styles.thNum}>Wpłaty</th>
-                  <th style={styles.thNum}>Prowizja</th>
+                  <th style={styles.thNum}>Odliczenie na cele statutowe</th>
                   <th style={styles.thNum}>Wydatki</th>
                   <th style={styles.thNum}>Saldo na koniec</th>
                 </tr>
@@ -306,7 +306,7 @@ function SubaccountView({ sub, asOf }: { sub: Subaccount; asOf: string | null })
                   <th style={styles.th}>Operacja</th>
                   <th style={styles.th}>Nr FV</th>
                   <th style={styles.thNum}>Wpłata</th>
-                  <th style={styles.thNum}>Prowizja</th>
+                  <th style={styles.thNum}>Odliczenie na cele statutowe</th>
                   <th style={styles.thNum}>Wydatek</th>
                   <th style={styles.thNum}>Saldo</th>
                 </tr>
