@@ -13,8 +13,9 @@ by code, not by permissions.
 
 Who sees what: the Google account's verified email must be one of
 "E-mail 1" / "E-mail 2" on the child's row in Podopieczni. The foundation
-types those in when the agreement is signed. admin@wyjatkoweserca.pl (a
-Workspace account) may open any subaccount or preview the panel as any email.
+types those in when the agreement is signed. The foundation's Workspace
+accounts in ADMIN_EMAILS may open any subaccount or preview the panel as any
+email.
 
 Amounts: the commission ("Prowizja") and the net amount ("Na subkonto") are
 taken as the script wrote them, not recomputed, so the page agrees with the
@@ -389,10 +390,15 @@ def as_of(snapshot: dict[str, list[dict]]) -> str | None:
 # ---------------------------------------------------------------------------
 # Auth: "Sign in with Google" ID token, verified locally. No accounts are stored.
 
-# Foundation account that may open any subaccount and preview the panel as any
+# Foundation accounts that may open any subaccount and preview the panel as any
 # parent (support, checking that an email in Podopieczni is typed right).
 ADMIN_EMAILS = {
-    norm(e) for e in os.getenv("PARENT_ADMIN_EMAILS", "admin@wyjatkoweserca.pl").split(",") if e.strip()
+    norm(e)
+    for e in os.getenv(
+        "PARENT_ADMIN_EMAILS",
+        "admin@wyjatkoweserca.pl,marta.zawadzka@wyjatkoweserca.pl,joanna.suchodolska@wyjatkoweserca.pl",
+    ).split(",")
+    if e.strip()
 }
 ADMIN_DOMAIN = "wyjatkoweserca.pl"
 
