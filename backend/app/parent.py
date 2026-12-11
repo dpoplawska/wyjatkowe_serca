@@ -13,7 +13,8 @@ by code, not by permissions.
 
 Who sees what: the Google account's verified email must be one of
 "E-mail 1" / "E-mail 2" on the child's row in Podopieczni. The foundation
-types those in when the agreement is signed.
+types those in when the agreement is signed. admin@wyjatkoweserca.pl (a
+Workspace account) may open any subaccount or preview the panel as any email.
 
 Amounts: the commission ("Prowizja") and the net amount ("Na subkonto") are
 taken as the script wrote them, not recomputed, so the page agrees with the
@@ -29,7 +30,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 
 from app.limiter import limiter
 
@@ -388,13 +389,28 @@ def as_of(snapshot: dict[str, list[dict]]) -> str | None:
 # ---------------------------------------------------------------------------
 # Auth: "Sign in with Google" ID token, verified locally. No accounts are stored.
 
-def verify_parent(authorization: str) -> str:
-    """Verified, lowercased email of the Google account behind the bearer token."""
+# Foundation account that may open any subaccount and preview the panel as any
+# parent (support, checking that an email in Podopieczni is typed right).
+ADMIN_EMAILS = {
+    norm(e) for e in os.getenv("PARENT_ADMIN_EMAILS", "admin@wyjatkoweserca.pl").split(",") if e.strip()
+}
+ADMIN_DOMAIN = "wyjatkoweserca.pl"
+
+
+@dataclass
+class Viewer:
+    email: str
+    is_admin: bool
+
+
+def verify_parent(authorization: str) -> Viewer:
+    """The Google account behind the bearer token: verified email, admin or not."""
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Zaloguj się przez Google.")
     token = authorization.removeprefix("Bearer ")
     if os.getenv("ENV") == "dev" and token.startswith("dev:"):
-        return norm(token.removeprefix("dev:"))
+        email = norm(token.removeprefix("dev:"))
+        return Viewer(email, email in ADMIN_EMAILS)
     try:
         from google.auth.transport.requests import Request as GoogleRequest
         from google.oauth2 import id_token
@@ -403,24 +419,66 @@ def verify_parent(authorization: str) -> str:
         raise HTTPException(status_code=401, detail="Sesja wygasła. Zaloguj się ponownie.")
     if not claims.get("email") or not claims.get("email_verified"):
         raise HTTPException(status_code=403, detail="Konto Google nie ma potwierdzonego adresu e-mail.")
-    return norm(claims["email"])
+    email = norm(claims["email"])
+    # `hd` is set only for Workspace accounts of that domain, so a consumer
+    # Google account registered on the same address never counts as admin.
+    return Viewer(email, email in ADMIN_EMAILS and claims.get("hd") == ADMIN_DOMAIN)
+
+
+def all_codes(children: list[dict]) -> list[str]:
+    codes = []
+    for row in children:
+        code = norm_code(row.get("code"))
+        if code and code not in codes:
+            codes.append(code)
+    return sorted(codes, key=lambda c: (len(c), c))
 
 
 @router.get("/parent/subaccounts")
 @limiter.limit("20/minute")
-def parent_subaccounts(request: Request, response: Response, authorization: str = Header(default="")) -> dict:
-    email = verify_parent(authorization)
+def parent_subaccounts(
+    request: Request,
+    response: Response,
+    authorization: str = Header(default=""),
+    as_email: str | None = Query(default=None, alias="as", max_length=254),
+    code: str | None = Query(default=None, max_length=20),
+) -> dict:
+    """The signed-in parent's subaccounts.
+
+    Admin only: `as=<email>` shows exactly what that parent would see;
+    `code=WS6` opens one subaccount; neither lists all codes to choose from.
+    """
+    viewer = verify_parent(authorization)
+    if (as_email or code) and not viewer.is_admin:
+        raise HTTPException(status_code=403, detail="Brak uprawnień.")
     response.headers["Cache-Control"] = "no-store"
     try:
         snapshot = register_snapshot()
     except RegisterUnavailable:
         raise HTTPException(status_code=503, detail="Dane subkont są chwilowo niedostępne. Spróbuj później.")
-    codes = codes_for_email(snapshot[SHEET_CHILDREN], email)
-    # Logged without the email: only which subaccounts were shown.
-    logging.info("Parent panel: %s", ",".join(codes) or "no match")
+    children = snapshot[SHEET_CHILDREN]
+
+    shown_as = viewer.email
+    if as_email:
+        shown_as = norm(as_email)
+        codes = codes_for_email(children, shown_as)
+    elif code:
+        codes = [c for c in all_codes(children) if c == norm_code(code)]
+        if not codes:
+            raise HTTPException(status_code=404, detail="Nie ma takiego subkonta.")
+    elif viewer.is_admin:
+        codes = []
+    else:
+        codes = codes_for_email(children, viewer.email)
+
+    # Logged without emails: only which subaccounts were shown, and to whom by role.
+    logging.info("Parent panel%s: %s", " (admin)" if viewer.is_admin else "", ",".join(codes) or "none")
     today = datetime.now(WARSAW).date()
-    return {
-        "email": email,
+    body = {
+        "email": shown_as,
         "asOf": as_of(snapshot),
-        "subaccounts": [build_subaccount(snapshot, code, today) for code in codes],
+        "subaccounts": [build_subaccount(snapshot, c, today) for c in codes],
     }
+    if viewer.is_admin:
+        body["admin"] = {"email": viewer.email, "codes": all_codes(children)}
+    return body

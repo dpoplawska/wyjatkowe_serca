@@ -198,3 +198,54 @@ def test_fetch_fails_when_register_columns_missing():
                            "Faktury do rozliczenia": ["Kod podopiecznego", "Status"]})
     with pytest.raises(parent.RegisterUnavailable):
         fetch_register(session)
+
+
+# --- admin preview -------------------------------------------------------------
+
+CHILDREN = [{"code": "WS6", "email1": "mama@wp.pl"}, {"code": "WS12", "email1": "inna@wp.pl"},
+            {"code": "WS7", "email1": "tata@wp.pl"}]
+
+
+def test_admin_gets_all_codes_and_no_subaccount_by_default(client, register):
+    register(snapshot(children=CHILDREN))
+    body = call(client, "admin@wyjatkoweserca.pl").json()
+    assert body["admin"] == {"email": "admin@wyjatkoweserca.pl", "codes": ["WS6", "WS7", "WS12"]}
+    assert body["subaccounts"] == []
+
+
+def test_admin_opens_any_code(client, register):
+    register(snapshot(children=CHILDREN))
+    res = client.get("/parent/subaccounts", params={"code": "ws 12"},
+                     headers={"Authorization": "Bearer dev:admin@wyjatkoweserca.pl"})
+    assert [s["code"] for s in res.json()["subaccounts"]] == ["WS12"]
+    res = client.get("/parent/subaccounts", params={"code": "WS99"},
+                     headers={"Authorization": "Bearer dev:admin@wyjatkoweserca.pl"})
+    assert res.status_code == 404
+
+
+def test_admin_preview_as_parent_matches_parent_view(client, register):
+    register(snapshot(register=[reg("10.09.2026", 200, "Darowizna", fee=10, net=190)], children=CHILDREN))
+    as_parent = call(client, "mama@wp.pl").json()
+    preview = client.get("/parent/subaccounts", params={"as": "Mama@WP.pl"},
+                         headers={"Authorization": "Bearer dev:admin@wyjatkoweserca.pl"}).json()
+    assert preview["email"] == "mama@wp.pl"
+    assert preview["subaccounts"] == as_parent["subaccounts"]
+    assert "admin" not in as_parent
+
+
+def test_non_admin_cannot_preview_or_pick_code(client, register):
+    register(snapshot(children=CHILDREN))
+    for params in ({"as": "inna@wp.pl"}, {"code": "WS12"}):
+        res = client.get("/parent/subaccounts", params=params, headers={"Authorization": "Bearer dev:mama@wp.pl"})
+        assert res.status_code == 403
+
+
+def test_admin_requires_workspace_account(client, register):
+    register(snapshot(children=CHILDREN))
+    claims = {"email": "admin@wyjatkoweserca.pl", "email_verified": True}
+    with patch("google.oauth2.id_token.verify_oauth2_token", return_value=claims):
+        res = client.get("/parent/subaccounts", params={"code": "WS6"}, headers={"Authorization": "Bearer real"})
+        assert res.status_code == 403
+    with patch("google.oauth2.id_token.verify_oauth2_token", return_value={**claims, "hd": "wyjatkoweserca.pl"}):
+        res = client.get("/parent/subaccounts", params={"code": "WS6"}, headers={"Authorization": "Bearer real"})
+        assert res.status_code == 200

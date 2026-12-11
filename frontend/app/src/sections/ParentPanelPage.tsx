@@ -37,7 +37,14 @@ type Subaccount = {
   history: Operation[];
   invoices: Invoice[];
 };
-type Panel = { email: string; asOf: string | null; subaccounts: Subaccount[] };
+type Panel = {
+  email: string;
+  asOf: string | null;
+  subaccounts: Subaccount[];
+  admin?: { email: string; codes: string[] };
+};
+// Admin only: open one subaccount, or see the panel as a given parent email.
+type Preview = { code?: string; as?: string };
 
 declare global {
   interface Window { google?: any }
@@ -68,6 +75,7 @@ export default function ParentPanelPage() {
   const [selected, setSelected] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [preview, setPreview] = useState<Preview>({});
   const buttonRef = useRef<HTMLDivElement>(null);
 
   // Sign-in button (and One Tap) while signed out.
@@ -91,11 +99,15 @@ export default function ParentPanelPage() {
     return () => { cancelled = true; };
   }, [token]);
 
-  const load = useCallback(async (credential: string) => {
+  const load = useCallback(async (credential: string, view: Preview) => {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${API}/parent/subaccounts`, {
+      const query = new URLSearchParams();
+      if (view.code) query.set('code', view.code);
+      if (view.as) query.set('as', view.as);
+      const qs = query.toString();
+      const res = await fetch(`${API}/parent/subaccounts${qs ? `?${qs}` : ''}`, {
         headers: { Authorization: `Bearer ${credential}` },
         cache: 'no-store',
       });
@@ -120,13 +132,14 @@ export default function ParentPanelPage() {
   }, []);
 
   useEffect(() => {
-    if (token) load(token);
-  }, [token, load]);
+    if (token) load(token, preview);
+  }, [token, preview, load]);
 
   const signOut = () => {
     window.google?.accounts?.id?.disableAutoSelect();
     setToken(null);
     setPanel(null);
+    setPreview({});
     setError('');
   };
 
@@ -161,11 +174,27 @@ export default function ParentPanelPage() {
         {panel && !loading && (
           <>
             <div style={styles.bar}>
-              <span style={styles.muted}>Zalogowano jako {panel.email}</span>
+              <span style={styles.muted}>
+                Zalogowano jako {panel.admin ? `${panel.admin.email} (administrator)` : panel.email}
+              </span>
               <button type="button" onClick={signOut} style={styles.linkButton}>Wyloguj</button>
             </div>
 
-            {panel.subaccounts.length === 0 && (
+            {panel.admin && (
+              <AdminBar codes={panel.admin.codes} preview={preview} onChange={setPreview} />
+            )}
+
+            {panel.admin && preview.as && (
+              <p style={styles.previewNote}>
+                Podgląd jako {preview.as}: tak widzi panel rodzic zalogowany tym adresem.
+              </p>
+            )}
+
+            {panel.admin && !preview.as && !preview.code && (
+              <p style={styles.muted}>Wybierz subkonto albo wpisz e-mail rodzica.</p>
+            )}
+
+            {panel.subaccounts.length === 0 && (!panel.admin || preview.as) && (
               <div style={styles.card}>
                 <p style={styles.lead}>
                   Ten adres e-mail nie jest przypisany do żadnego subkonta.
@@ -341,6 +370,48 @@ function SubaccountView({ sub, asOf }: { sub: Subaccount; asOf: string | null })
   );
 }
 
+function AdminBar({ codes, preview, onChange }: { codes: string[]; preview: Preview; onChange: (p: Preview) => void }) {
+  const [email, setEmail] = useState(preview.as ?? '');
+  return (
+    <div style={styles.adminBar}>
+      <strong style={styles.adminTitle}>Podgląd administratora</strong>
+      <div style={styles.adminRow}>
+        <label style={styles.adminLabel}>
+          Subkonto
+          <select
+            value={preview.code ?? ''}
+            onChange={(e) => onChange(e.target.value ? { code: e.target.value } : {})}
+            style={styles.input}
+          >
+            <option value="">— wybierz —</option>
+            {codes.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        <form
+          style={styles.adminLabel}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const v = email.trim();
+            onChange(v ? { as: v } : {});
+          }}
+        >
+          Zobacz jako (e-mail rodzica)
+          <span style={styles.adminInline}>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="rodzic@example.com"
+              style={{ ...styles.input, flex: 1 }}
+            />
+            <button type="submit" style={styles.smallButton}>Pokaż</button>
+          </span>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div style={styles.figure}>
@@ -393,6 +464,14 @@ const styles: Record<string, React.CSSProperties> = {
   gsi: { display: 'flex', justifyContent: 'center', minHeight: 44 },
   bar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 8 },
   linkButton: { ...plainButton, background: 'none', border: 'none', color: BLUE, fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: 14 },
+  adminBar: { background: '#f4f8fc', border: `1px solid ${BLUE}55`, borderRadius: 12, padding: '14px 18px', marginBottom: 16 },
+  adminTitle: { display: 'block', textAlign: 'left', color: BLUE, fontSize: 15, marginBottom: 10 },
+  adminRow: { display: 'flex', gap: 16, flexWrap: 'wrap' },
+  adminLabel: { display: 'flex', flexDirection: 'column', textAlign: 'left', gap: 4, fontSize: 13, color: GREY2, flex: '1 1 220px', margin: 0 },
+  adminInline: { display: 'flex', gap: 8 },
+  input: { height: 38, border: `1px solid ${LINE}`, borderRadius: 8, padding: '0 10px', fontSize: 15, color: GREY1, background: '#fff', minWidth: 0 },
+  smallButton: { ...plainButton, background: BLUE, color: '#fff', borderRadius: 8, padding: '0 16px', height: 38, fontSize: 15, fontWeight: 700, cursor: 'pointer' },
+  previewNote: { background: '#fff4e5', border: '1px solid #f5c26b', borderRadius: 8, padding: '8px 12px', color: GREY1, fontSize: 14, margin: '0 0 12px' },
   tabs: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 },
   tab: { ...plainButton, fontSize: 14, border: `1px solid ${LINE}`, background: '#fff', borderRadius: 999, padding: '6px 16px', cursor: 'pointer', fontWeight: 600, color: GREY1 },
   tabActive: { background: BLUE, borderColor: BLUE, color: '#fff' },
