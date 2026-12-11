@@ -12,6 +12,7 @@ import BeneficiariesPage from './sections/BeneficiariesPage.tsx';
 import ConnectedInCrisisPage from './sections/ConnectedInCrisisPage.tsx';
 import FinancialReportsPage from './sections/FinancialReportsPage.tsx';
 import PatientAppPage from './sections/PatientAppPage.tsx';
+import ParentPanelPage from './sections/ParentPanelPage.tsx';
 
 function BeneficiaryFundraiserRoute() {
   const { id } = useParams();
@@ -51,6 +52,7 @@ function AppContent() {
           <Route path="/raporty-finansowe" element={<FinancialReportsPage/>}/>
           <Route path="/app" element={<PatientAppPage />} />
           <Route path="/app/accept" element={<PatientAppPage />} />
+          <Route path="/rodzic" element={<ParentPanelPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
