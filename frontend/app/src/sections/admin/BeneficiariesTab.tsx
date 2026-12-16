@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { adminFetch, WRONG_PASSWORD } from "./adminApi.ts";
@@ -12,15 +12,6 @@ import { resetBeneficiariesCache } from "../../app/useBeneficiaries.ts";
 
 type Editing = { mode: "list" } | { mode: "create" } | { mode: "edit"; beneficiary: AdminBeneficiary };
 
-const th: CSSProperties = {
-  padding: "8px 12px",
-  background: "#f3f4f6",
-  color: "#2E2E2E",
-  fontWeight: 600,
-  whiteSpace: "nowrap",
-  textAlign: "left",
-};
-const td: CSSProperties = { padding: "8px 12px", textAlign: "left", borderTop: "1px solid #eee", verticalAlign: "middle" };
 const button = { borderRadius: 3, fontFamily: "Quicksand", fontWeight: 700, textTransform: "none" } as const;
 
 export default function BeneficiariesTab({ password }: { password: string }) {
@@ -97,22 +88,22 @@ export default function BeneficiariesTab({ password }: { password: string }) {
       ) : !list.length ? (
         <p style={{ color: "#616161" }}>Nie ma jeszcze żadnych podopiecznych.</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}>
+        <div className="admin-beneficiaries-table-wrap">
+          <table className="admin-beneficiaries-table">
             <thead>
               <tr>
-                <th style={th}>Zdjęcie</th>
-                <th style={th}>Nr</th>
-                <th style={th}>Imię i nazwisko</th>
-                <th style={th}>Status</th>
-                <th style={th}>Tytuł przelewu</th>
-                <th style={th} />
+                <th>Zdjęcie</th>
+                <th>Nr</th>
+                <th>Imię i nazwisko</th>
+                <th>Status</th>
+                <th>Tytuł przelewu</th>
+                <th aria-label="Akcje" />
               </tr>
             </thead>
             <tbody>
               {list.map((b) => (
                 <tr key={b.id}>
-                  <td style={td}>
+                  <td data-label="Zdjęcie">
                     <img
                       src={b.sectionsImageUrl[0]}
                       alt=""
@@ -127,12 +118,12 @@ export default function BeneficiariesTab({ password }: { password: string }) {
                       }}
                     />
                   </td>
-                  <td style={{ ...td, whiteSpace: "nowrap" }}>WS{b.number}</td>
-                  <td style={td}>
+                  <td data-label="Nr">WS{b.number}</td>
+                  <td data-label="Imię i nazwisko">
                     <b>{b.name}</b>
                     <div style={{ color: "#9a9a9a", fontSize: 13 }}>/zbiorka/{b.id}</div>
                   </td>
-                  <td style={td}>
+                  <td data-label="Status">
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {b.published ? (
                         <Chip size="small" label="Opublikowany" color="success" variant="outlined" />
@@ -142,21 +133,23 @@ export default function BeneficiariesTab({ password }: { password: string }) {
                       {b.angel && <Chip size="small" label="Aniołek" />}
                     </div>
                   </td>
-                  <td style={{ ...td, color: "#616161" }}>{b.transferTitle || "—"}</td>
-                  <td style={{ ...td, whiteSpace: "nowrap", textAlign: "right" }}>
-                    <Button size="small" variant="outlined" onClick={() => { setNotice(""); setEditing({ mode: "edit", beneficiary: b }); }} sx={button}>
-                      Edytuj
-                    </Button>{" "}
-                    {b.published ? (
-                      <Button size="small" href={`/zbiorka/${b.id}`} target="_blank" rel="noopener" sx={button}>
-                        Podgląd
+                  <td data-label="Tytuł przelewu" style={{ color: "#616161" }}>{b.transferTitle || "—"}</td>
+                  <td className="admin-beneficiaries-actions" data-label="Akcje">
+                    <div>
+                      <Button size="small" variant="outlined" onClick={() => { setNotice(""); setEditing({ mode: "edit", beneficiary: b }); }} sx={button}>
+                        Edytuj
                       </Button>
-                    ) : (
-                      // Drafts are not served by GET /beneficiaries, so the public page would say "Brak takiego podopiecznego".
-                      <Button size="small" onClick={() => setPreview(b)} sx={button}>
-                        Podgląd
-                      </Button>
-                    )}
+                      {b.published ? (
+                        <Button size="small" href={`/zbiorka/${b.id}`} target="_blank" rel="noopener" sx={button}>
+                          Podgląd
+                        </Button>
+                      ) : (
+                        // Drafts are not served by GET /beneficiaries, so the public page would say "Brak takiego podopiecznego".
+                        <Button size="small" onClick={() => setPreview(b)} sx={button}>
+                          Podgląd
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

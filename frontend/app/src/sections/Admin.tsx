@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import "./css/Main.css";
+import "./css/Admin.css";
 
 import { API } from '../app/config.ts';
 import ExportPaymentsDialog, { GENERAL_DONATION, iso } from './components/ExportPaymentsDialog.tsx';
@@ -168,8 +169,8 @@ export default function Admin({ password }: AdminProps) {
 
   if (wrongPassword) {
     return (
-      <section className="main">
-        <div className="col-xs-12 col-lg-11" id="fundraiser-content">
+      <section className="main admin-main">
+        <div className="col-xs-12 col-lg-11 admin-content">
           <div className="admin-panel">
             <h4 role="alert" style={{ color: "#EC1A3B" }}>{WRONG_PASSWORD}</h4>
           </div>
@@ -179,12 +180,12 @@ export default function Admin({ password }: AdminProps) {
   }
 
   return (
-    <section className="main">
-      <div className="col-xs-12 col-lg-11" id="fundraiser-content">
+    <section className="main admin-main">
+      <div className="col-xs-12 col-lg-11 admin-content">
         <div className="admin-panel">
           <h2>Panel administracyjny</h2>
 
-          <div style={{ display: "flex", gap: "8px", marginBottom: "24px" }}>
+          <div className="admin-tabs">
             {([
               { key: 'purchases', label: `Sklep (${rawPurchases.length})` },
               { key: 'payments', label: `Wpłaty (${rawPayments.length})` },
@@ -192,15 +193,14 @@ export default function Admin({ password }: AdminProps) {
             ] as { key: typeof activeTab; label: string }[]).map(({ key, label }) => (
               <button
                 key={key}
+                className="admin-tab"
                 onClick={() => setActiveTab(key)}
                 style={{
-                  padding: "8px 20px",
                   border: "2px solid #2383C5",
                   borderRadius: "6px",
                   cursor: "pointer",
                   fontFamily: "Quicksand",
                   fontWeight: "bold",
-                  fontSize: "15px",
                   background: activeTab === key ? "#2383C5" : "white",
                   color: activeTab === key ? "white" : "#2383C5",
                   transition: "background 0.15s, color 0.15s",
@@ -219,22 +219,55 @@ export default function Admin({ password }: AdminProps) {
 
           {activeTab === 'purchases' && (
             <div>
-              <div style={{ display: "flex", alignItems: "center", marginBottom: "10px" }}>
-                <label className="mr-2 font-semibold">Filtruj po statusie:</label>
+              <div className="admin-mobile-sort">
+                <label htmlFor="purchase-sort">Sortuj według</label>
                 <select
+                  id="purchase-sort"
+                  value={purchases.sortConfig.key}
+                  onChange={e => purchases.sortData(e.target.value as keyof TableData)}
+                >
+                  {([
+                    { col: 'name', label: 'Imię i nazwisko' },
+                    { col: 'modifiedAt', label: 'Data modyfikacji' },
+                    { col: 'address', label: 'Adres' },
+                    { col: 'units', label: 'Ilość' },
+                    { col: 'amount', label: 'Kwota' },
+                    { col: 'email', label: 'E-mail' },
+                    { col: 'phone', label: 'Telefon' },
+                    { col: 'paczkomat', label: 'Paczkomat' },
+                    { col: 'paczkomat_id', label: 'Kod paczkomatu' },
+                    { col: 'status', label: 'Status' },
+                  ] as { col: keyof TableData; label: string }[]).map(({ col, label }) => (
+                    <option key={col} value={col}>{label}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => purchases.sortData(purchases.sortConfig.key)}
+                  aria-label="Zmień kierunek sortowania"
+                >
+                  {purchases.sortConfig.direction === 'asc' ? 'Rosnąco ↑' : 'Malejąco ↓'}
+                </button>
+              </div>
+              <div className="admin-toolbar">
+                <div className="admin-filter-field">
+                  <label htmlFor="purchase-status">Filtruj po statusie</label>
+                <select
+                  id="purchase-status"
                   className="p-2 border rounded"
                   value={filterPurchaseStatus}
                   onChange={e => setFilterPurchaseStatus(e.target.value)}
-                  style={{ margin: "10px" }}
                 >
                   <option value="">Wszystkie</option>
                   {uniquePurchaseStatuses.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
-                <span style={{ marginLeft: "auto", fontWeight: "bold" }}>
+                </div>
+                <span className="admin-total">
                   Łącznie (CONFIRMED): {purchaseTotal} zł
                 </span>
               </div>
-              <table className="min-w-full border-collapse bg-white shadow-md">
+              <div className="admin-table-wrap">
+              <table className="admin-table admin-purchases-table min-w-full border-collapse bg-white shadow-md">
                 <thead>
                   <tr className="bg-gray-100">
                     {([
@@ -256,20 +289,21 @@ export default function Admin({ password }: AdminProps) {
                 <tbody>
                   {filteredPurchases.map(row => (
                     <tr key={row.id} className="hover:bg-gray-50">
-                      <td className="border p-2">{row.name}</td>
-                      <td className="border p-2">{row.modifiedAt?.split('T').join(' ').slice(0, -3)}</td>
-                      <td className="border p-2">{row.address}</td>
-                      <td className="border p-2">{row.units}</td>
-                      <td className="border p-2">{row.amount} zł</td>
-                      <td className="border p-2">{row.email}</td>
-                      <td className="border p-2">{row.phone}</td>
-                      <td className="border p-2">{row.paczkomat ? "Tak" : "Nie"}</td>
-                      <td className="border p-2">{row.paczkomat_id ?? '-'}</td>
-                      <td className="border p-2">{row.status}</td>
+                      <td className="border p-2" data-label="Imię i nazwisko">{row.name}</td>
+                      <td className="border p-2" data-label="Data modyfikacji">{row.modifiedAt?.split('T').join(' ').slice(0, -3)}</td>
+                      <td className="border p-2" data-label="Adres">{row.address}</td>
+                      <td className="border p-2" data-label="Ilość">{row.units}</td>
+                      <td className="border p-2" data-label="Kwota">{row.amount} zł</td>
+                      <td className="border p-2" data-label="E-mail">{row.email}</td>
+                      <td className="border p-2" data-label="Telefon">{row.phone}</td>
+                      <td className="border p-2" data-label="Paczkomat">{row.paczkomat ? "Tak" : "Nie"}</td>
+                      <td className="border p-2" data-label="Kod paczkomatu">{row.paczkomat_id ?? '-'}</td>
+                      <td className="border p-2" data-label="Status">{row.status}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
@@ -285,9 +319,36 @@ export default function Admin({ password }: AdminProps) {
 
           {activeTab === 'payments' && (
             <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px", flexWrap: "wrap" }}>
-                <label className="font-semibold">Filtruj po statusie:</label>
+              <div className="admin-mobile-sort">
+                <label htmlFor="payment-sort">Sortuj według</label>
                 <select
+                  id="payment-sort"
+                  value={payments.sortConfig.key}
+                  onChange={e => payments.sortData(e.target.value as keyof PaymentData)}
+                >
+                  {([
+                    { col: 'beneficiary', label: 'Podopieczny' },
+                    { col: 'email', label: 'E-mail' },
+                    { col: 'amount', label: 'Kwota' },
+                    { col: 'modifiedAt', label: 'Data' },
+                    { col: 'status', label: 'Status' },
+                  ] as { col: keyof PaymentData; label: string }[]).map(({ col, label }) => (
+                    <option key={col} value={col}>{label}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => payments.sortData(payments.sortConfig.key)}
+                  aria-label="Zmień kierunek sortowania"
+                >
+                  {payments.sortConfig.direction === 'asc' ? 'Rosnąco ↑' : 'Malejąco ↓'}
+                </button>
+              </div>
+              <div className="admin-toolbar">
+                <div className="admin-filter-field">
+                  <label htmlFor="payment-status">Filtruj po statusie</label>
+                <select
+                  id="payment-status"
                   className="p-2 border rounded"
                   value={filterPaymentStatus}
                   onChange={e => setFilterPaymentStatus(e.target.value)}
@@ -295,8 +356,11 @@ export default function Admin({ password }: AdminProps) {
                   <option value="">Wszystkie</option>
                   {uniquePaymentStatuses.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
-                <label className="font-semibold">Podopieczny:</label>
+                </div>
+                <div className="admin-filter-field">
+                  <label htmlFor="payment-beneficiary">Podopieczny</label>
                 <select
+                  id="payment-beneficiary"
                   className="p-2 border rounded"
                   value={filterBeneficiary}
                   onChange={e => setFilterBeneficiary(e.target.value)}
@@ -304,7 +368,9 @@ export default function Admin({ password }: AdminProps) {
                   <option value="">Wszyscy</option>
                   {uniqueBeneficiaries.map(b => <option key={b} value={b}>{b}</option>)}
                 </select>
-                <label className="font-semibold" htmlFor="payments-date-from">Od:</label>
+                </div>
+                <div className="admin-filter-field">
+                  <label htmlFor="payments-date-from">Od</label>
                 <input
                   id="payments-date-from"
                   type="date"
@@ -313,7 +379,9 @@ export default function Admin({ password }: AdminProps) {
                   max={filterDateTo || undefined}
                   onChange={e => setFilterDateFrom(e.target.value)}
                 />
-                <label className="font-semibold" htmlFor="payments-date-to">Do:</label>
+                </div>
+                <div className="admin-filter-field">
+                  <label htmlFor="payments-date-to">Do</label>
                 <input
                   id="payments-date-to"
                   type="date"
@@ -322,30 +390,29 @@ export default function Admin({ password }: AdminProps) {
                   min={filterDateFrom || undefined}
                   onChange={e => setFilterDateTo(e.target.value)}
                 />
-                <span style={{ marginLeft: "auto", fontWeight: "bold" }}>
+                </div>
+                <span className="admin-total">
                   Łącznie (CONFIRMED): {paymentTotal} zł
                 </span>
                 <button
+                  className="admin-export-button"
                   type="button"
                   onClick={() => setExportOpen(true)}
                   style={{
-                    padding: "8px 16px",
                     border: "2px solid #2383C5",
                     borderRadius: "6px",
                     cursor: "pointer",
                     fontFamily: "Quicksand",
                     fontWeight: "bold",
-                    fontSize: "15px",
                     background: "#2383C5",
                     color: "white",
-                    width: "auto",
-                    height: "auto",
                   }}
                 >
                   Eksportuj do Excela
                 </button>
               </div>
-              <table className="min-w-full border-collapse bg-white shadow-md">
+              <div className="admin-table-wrap">
+              <table className="admin-table admin-payments-table min-w-full border-collapse bg-white shadow-md">
                 <thead>
                   <tr className="bg-gray-100">
                     {([
@@ -362,15 +429,16 @@ export default function Admin({ password }: AdminProps) {
                 <tbody>
                   {filteredPayments.map(row => (
                     <tr key={row.id} className="hover:bg-gray-50">
-                      <td className="border p-2">{row.beneficiary ?? <span style={{ color: '#999' }}>(ogólna)</span>}</td>
-                      <td className="border p-2">{row.email}</td>
-                      <td className="border p-2">{row.amount} zł</td>
-                      <td className="border p-2">{row.modifiedAt?.split('T').join(' ').slice(0, -3) ?? '-'}</td>
-                      <td className="border p-2">{row.status}</td>
+                      <td className="border p-2" data-label="Podopieczny">{row.beneficiary ?? <span style={{ color: '#999' }}>(ogólna)</span>}</td>
+                      <td className="border p-2" data-label="E-mail">{row.email}</td>
+                      <td className="border p-2" data-label="Kwota">{row.amount} zł</td>
+                      <td className="border p-2" data-label="Data">{row.modifiedAt?.split('T').join(' ').slice(0, -3) ?? '-'}</td>
+                      <td className="border p-2" data-label="Status">{row.status}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </div>

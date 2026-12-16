@@ -1,0 +1,327 @@
+.admin-main {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+}
+
+.admin-content {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 1400px;
+  margin: 30px 0 24px;
+  padding: 0 12px;
+}
+
+.admin-panel {
+  min-width: 0;
+  text-align: left;
+}
+
+.admin-panel h2 {
+  margin: 0 0 20px;
+  font-family: var(--font-family-quicksand);
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.admin-panel button.admin-tab {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 20px;
+  font-size: 15px;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-mobile-sort {
+  display: none;
+}
+
+.admin-filter-field {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-filter-field label {
+  font-weight: 600;
+}
+
+.admin-filter-field select,
+.admin-filter-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px;
+}
+
+.admin-total {
+  align-self: center;
+  font-weight: 700;
+}
+
+.admin-panel button.admin-export-button {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+
+.admin-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-purchases-table {
+  min-width: 980px;
+}
+
+.admin-payments-table {
+  min-width: 620px;
+}
+
+.admin-table th {
+  text-align: left;
+}
+
+.admin-table td {
+  max-width: 280px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-beneficiaries-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+.admin-beneficiaries-table th {
+  padding: 8px 12px;
+  background: #f3f4f6;
+  color: #2e2e2e;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-beneficiaries-table td {
+  padding: 8px 12px;
+  border-top: 1px solid #eee;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.admin-beneficiaries-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-beneficiaries-actions {
+  white-space: nowrap;
+}
+
+.admin-beneficiaries-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+@media screen and (min-width: 992px) {
+  .admin-content {
+    margin: 50px 0;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .admin-content {
+    margin: 20px 0 24px;
+    padding: 0 4px;
+  }
+
+  .admin-panel h2 {
+    font-size: 1.5rem;
+  }
+
+  .admin-tabs {
+    gap: 6px;
+  }
+
+  .admin-panel button.admin-tab {
+    flex: 1 1 28%;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+
+  .admin-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .admin-mobile-sort {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 12px;
+  }
+
+  .admin-mobile-sort label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  .admin-mobile-sort select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+  }
+
+  .admin-panel .admin-mobile-sort button {
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .admin-filter-field {
+    flex: auto;
+    width: 100%;
+  }
+
+  .admin-total {
+    align-self: flex-start;
+  }
+
+  .admin-panel button.admin-export-button {
+    width: 100%;
+  }
+
+  .admin-table-wrap {
+    overflow: visible;
+  }
+
+  .admin-table,
+  .admin-table tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tr {
+    display: block;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .admin-table td {
+    display: grid;
+    grid-template-columns: minmax(6.75rem, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+    max-width: none;
+    padding: 8px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #eee !important;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    color: #616161;
+    font-weight: 700;
+  }
+
+  .admin-beneficiaries-table,
+  .admin-beneficiaries-table tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-beneficiaries-table thead {
+    display: none;
+  }
+
+  .admin-beneficiaries-table tr {
+    display: block;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .admin-beneficiaries-table td {
+    display: grid;
+    grid-template-columns: minmax(6.75rem, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+    padding: 8px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #eee !important;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-beneficiaries-table td::before {
+    content: attr(data-label);
+    color: #616161;
+    font-weight: 700;
+  }
+
+  .admin-beneficiaries-table td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  .admin-beneficiaries-actions {
+    white-space: normal;
+  }
+
+  .admin-beneficiaries-actions > div {
+    justify-content: flex-start;
+  }
+}
