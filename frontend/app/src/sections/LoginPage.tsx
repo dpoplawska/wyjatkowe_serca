@@ -18,7 +18,7 @@ export default function LoginPage() {
   <>
     {!showAdmin && (
         <section className="main">
-            <div className="col-xs-12 col-lg-11" id="fundraiser-content">
+            <div className="col-xs-12 col-lg-11 admin-login-content">
             <div className="admin-panel">
         <h4>Panel administracyjny</h4>
         <TextField
