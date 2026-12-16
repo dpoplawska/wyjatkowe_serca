@@ -249,3 +249,10 @@ def test_admin_requires_workspace_account(client, register):
     with patch("google.oauth2.id_token.verify_oauth2_token", return_value={**claims, "hd": "wyjatkoweserca.pl"}):
         res = client.get("/parent/subaccounts", params={"code": "WS6"}, headers={"Authorization": "Bearer real"})
         assert res.status_code == 200
+
+
+def test_staff_accounts_are_admins(client, register):
+    register(snapshot(children=CHILDREN))
+    for email in ("marta.zawadzka@wyjatkoweserca.pl", "joanna.suchodolska@wyjatkoweserca.pl"):
+        assert "admin" in call(client, email).json()
+    assert "admin" not in call(client, "ktos@wyjatkoweserca.pl").json()
