@@ -38,6 +38,10 @@ export default function BeneficiariesTab({ password }: { password: string }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (editing.mode !== "list") window.scrollTo(0, 0);
+  }, [editing.mode]);
+
   if (editing.mode !== "list") {
     return (
       <BeneficiaryForm
